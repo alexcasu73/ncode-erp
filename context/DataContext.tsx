@@ -1546,10 +1546,16 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
       console.log('📡 Calling server API to create user...');
 
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        return { error: new Error('Sessione scaduta, accedi di nuovo') };
+      }
+
       const response = await fetch(`${apiUrl}/users/create`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
           email: userData.email,

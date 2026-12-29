@@ -310,11 +310,17 @@ export async function sendInvitationEmail(
     const urlParams = new URL(invitation.inviteLink).searchParams;
     const inviteToken = urlParams.get('token') || 'no-token';
 
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      return { success: false, error: 'Sessione scaduta, accedi di nuovo' };
+    }
+
     // Call backend API to send email
     const response = await fetch(`${API_BASE_URL}/email/send-invitation`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
       },
       body: JSON.stringify({
         companyId,

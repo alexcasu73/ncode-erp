@@ -1,11 +1,14 @@
 import { Router } from 'express';
 import { supabaseAdmin } from '../supabase/admin.js';
+import { requireCompanyAdmin } from '../middleware/requireCompanyAdmin.js';
+
+const ROLES = ['admin', 'manager', 'user', 'viewer'];
 
 export function createUsersRouter({ pool }) {
   const router = Router();
 
   // Create user invitation with magic link
-  router.post('/create', async (req, res) => {
+  router.post('/create', requireCompanyAdmin({ pool, field: 'company_id' }), async (req, res) => {
     try {
       const {
         email,
@@ -20,6 +23,10 @@ export function createUsersRouter({ pool }) {
           error: 'Missing required fields',
           required: ['email', 'full_name', 'company_id', 'role']
         });
+      }
+
+      if (!ROLES.includes(role)) {
+        return res.status(400).json({ error: 'Invalid role' });
       }
 
       console.log('🔐 [Server] Creating invitation for:', email, 'company:', company_id);

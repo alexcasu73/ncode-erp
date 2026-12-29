@@ -1,8 +1,12 @@
 import { Router } from 'express';
 import { initEmailClient } from '../email/email.service.js';
+import { requireCompanyAdmin } from '../middleware/requireCompanyAdmin.js';
 
 export function createEmailRouter({ pool }) {
   const router = Router();
+
+  // Le email partono dalla casella dell'azienda: solo i suoi amministratori possono inviarle
+  router.use(requireCompanyAdmin({ pool, field: 'companyId' }));
 
   async function initEmailFromSettings(companyId) {
     try {
